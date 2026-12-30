@@ -1,192 +1,165 @@
-# AGENTS.md — Muvia Frontend
+# AGENTS.md — RoomCraft Frontend
 
-## Contexto y tecnologías
+## Project and tooling
 
-Este repositorio contiene el frontend de Muvia, un marketplace de muebles
-y decoración, con experiencias para compradores y vendedores.
+RoomCraft is a client-rendered Angular application for 3D interior design,
+developed for the AWS Amplify hackathon. Keep the frontend and infrastructure
+in this repository. The Angular project is `roomCraft` and the npm package is
+`room-craft`.
 
-- Angular 22.
-- TypeScript con tipado estricto.
-- Angular Signals y RxJS.
-- NgRx SignalStore para la gestión de estado.
-- Tailwind CSS 4 y CSS propio.
-- Vitest y Angular TestBed para pruebas unitarias.
-- Three.js y `@google/model-viewer` para funcionalidades 3D y AR.
-- Prerenderizado, renderizado en cliente e hidratación según la ruta.
-- Firebase Hosting para publicar el sitio estático.
-- Node.js 22 y npm como entorno y gestor de paquetes.
+- Use Node.js 24 (24.19.0 verified locally). The repository does not pin a Node patch version.
+- Use npm 11.17.0 as declared in `package.json` and preserve `package-lock.json`.
+- Angular 22.3, TypeScript 6, Angular Router, Signals, and RxJS.
+- Tailwind CSS 4 through PostCSS and component CSS.
+- Vitest, jsdom, and Angular TestBed for unit tests.
 
-El nombre interno del proyecto Angular es `itera-front`.
-Consultar `package.json` y `angular.json` para conocer su configuración real.
+Check `package.json`, `angular.json`, and the TypeScript configs before
+assuming a dependency, builder, or path alias is available.
 
-## Estructura del proyecto
+## Project structure
 
-- `src/app/features/` contiene las páginas y funcionalidades por dominio,
-  como autenticación, tienda, vendedores, cotizaciones y virtual staging.
-- `src/app/core/services/` contiene servicios HTTP, servicios compartidos y stores.
-- `src/app/core/models/` contiene modelos, DTO y funciones de dominio.
-- `src/app/core/constants/` contiene constantes compartidas y endpoints.
-- `src/app/core/store/` contiene la configuración y las funciones reutilizables de SignalStore.
-- `src/app/core/auth/` contiene autenticación, almacenamiento, guards e interceptores.
-- `src/app/core/interceptors/` contiene los interceptores HTTP compartidos.
-- `src/app/core/observability/` contiene el manejo y registro de errores.
-- `src/app/shared/components/` contiene los componentes reutilizables.
-- `src/app/layout/` contiene layouts, navegación, encabezados y pie de página.
-- `src/app/core/services/i18n/dictionaries/` contiene las traducciones de la interfaz.
-- `src/styles.css` define las variables, el tema, la tipografía y los estilos globales.
-- `src/environments/` contiene la configuración por entorno.
-- `public/` contiene los recursos estáticos.
-- `docs/` contiene la documentación técnica y funcional.
-- `.github/workflows/` contiene los workflows de CI/CD.
+- `src/main.ts` bootstraps the standalone application.
+- `src/app/app.config.ts` registers application providers.
+- `src/app/app.routes.ts` defines client-side routes.
+- `src/app/app.ts`, `app.html`, and `app.css` define the root component.
+- Keep feature code under `src/app/` and colocate tests in `*.spec.ts` files.
+- Use `src/styles.css` for Tailwind, global styles, and shared design tokens.
+- Place public static assets in `public/`. Never put secrets there.
+- Keep generated build output in `dist/` out of version control.
 
-Colocar cada implementación en la ubicación que corresponda a su responsabilidad.
-Reutilizar las carpetas y convenciones existentes.
+## Available commands
 
-## Comandos existentes
+Run commands from the repository root.
 
-- Iniciar el entorno de desarrollo con `npm start`.
-- Ejecutar las pruebas unitarias con `npm test -- --watch=false`.
-- Compilar para producción con `npm run build`.
-- Auditar las dependencias de producción con `npm audit --omit=dev --audit-level=high`.
+- `npm start` starts the Angular development server.
+- `npm run watch` rebuilds the development bundle on changes.
+- `npm test -- --watch=false` runs the unit suite once.
+- `npm run build` builds the production app into `dist/roomCraft/browser/`.
+- `npm audit --omit=dev --audit-level=high` audits production dependencies.
 
-La instalación con `npm ci` requiere autorización explícita del usuario.
-Actualmente no existe un script de lint en `package.json`.
+There is no lint script. Installing with `npm ci` requires explicit user approval.
 
-El backend debe estar disponible para comprobar los flujos que consumen la API.
-La configuración local está en `src/environments/environment.development.ts`.
+## Working practices
 
-## Forma de trabajar
+- Review the relevant implementation and documentation before making changes.
+- Keep changes focused on the requested task.
+- Preserve the user's existing changes.
+- Reuse existing components, services, models, stores, and utilities.
+- Use judgment for routine details and ask about product decisions
+  that cannot be inferred from context.
+- Do not create branches or make commits.
+- Do not push or deploy without user approval.
 
-- Revisar la implementación y la documentación del área antes de modificarla.
-- Mantener los cambios centrados en la tarea solicitada.
-- Respetar los cambios existentes del usuario.
-- Reutilizar componentes, servicios, modelos, stores y utilidades existentes.
-- Resolver los detalles rutinarios con criterio y consultar las decisiones
-  de producto que no puedan deducirse del contexto.
-- Está prohibido crear ramas y realizar commits.
-- No realizar pushes ni despliegues sin autorización del usuario.
+## Architecture and code quality
 
-## Arquitectura y calidad del código
+- Apply SOLID and clean code principles.
+- Choose design patterns appropriate to the problem.
+- Keep responsibilities clear, cohesion high, and coupling low.
+- Avoid duplication, unnecessary abstractions, and circular dependencies.
+- No function or method may exceed 200 lines of code.
+- Split long functions by responsibility.
+- Do not compress statements or sacrifice readability to meet the limit.
+- Maintain strict typing and avoid `any` or casts that hide errors.
+- Use relative imports unless the project defines a matching path alias.
+- Follow `.editorconfig` and the existing formatting configuration.
 
-- Aplicar los principios SOLID y de código limpio.
-- Utilizar patrones de diseño adecuados al problema.
-- Mantener responsabilidades claras, cohesión y bajo acoplamiento.
-- Evitar la duplicación, las abstracciones innecesarias y las dependencias circulares.
-- Ninguna función o método puede superar las 200 líneas de código.
-- Dividir las funciones extensas según sus responsabilidades.
-- No comprimir instrucciones ni sacrificar la legibilidad para cumplir el límite.
-- Mantener el tipado estricto y evitar `any` o conversiones que oculten errores.
-- Usar los alias definidos en `tsconfig.json`.
-- Respetar `.editorconfig` y la configuración de formato existente.
+## Angular conventions
 
-## Convenciones de Angular
+- Follow the conventions of the Angular version used by the project.
+- Follow the standalone application's patterns for dependency injection, signals,
+  derived values, inputs, and outputs.
+- Keep components focused on presentation and interaction.
+- Centralize HTTP calls in the appropriate services.
+- Keep local UI state in signals and use `computed` for derived values.
+- Use RxJS for asynchronous streams and clean up subscriptions on destruction.
+- Keep geometry and layout calculations independent of Angular components so
+  unit tests can cover them without a browser or GPU.
 
-- Seguir las convenciones de la versión de Angular utilizada en el proyecto.
-- Seguir los patrones del módulo para inyección de dependencias, signals,
-  valores derivados e inputs y outputs.
-- Mantener los componentes centrados en la presentación y la interacción.
-- Centralizar las llamadas HTTP en los servicios correspondientes.
-- Reutilizar los SignalStores existentes para el estado compartido y las
-  funciones de `src/app/core/store/features/` cuando correspondan.
-- Derivar valores con `computed` cuando puedan calcularse a partir del
-  estado existente.
-- Mantener los modelos y DTO alineados con los contratos del backend.
+## Code language
 
-## Idioma del código
+- Write all code in English.
+- Use English for variable, function, method, class, interface, type,
+  property, and new file names.
+- Write comments, docstrings, and test descriptions in English.
+- Write all AGENTS.md files in English.
 
-- Escribir todo el código en inglés.
-- Usar inglés en nombres de variables, funciones, métodos, clases,
-  interfaces, tipos, propiedades y archivos nuevos.
-- Escribir comentarios, docstrings y descripciones de pruebas en inglés.
-- Gestionar los textos traducibles de la interfaz mediante los diccionarios
-  de internacionalización existentes.
+## Styling and accessibility
 
-## Estilos y UI/UX
+- Use Tailwind utilities and shared theme values. Define new reusable design
+  tokens centrally in `src/styles.css` when the design calls for them.
+- Avoid hardcoded design values in templates, inline styles, or TypeScript.
+  Keep runtime measurements such as canvas size separate from theme values.
+- Reuse components and styles. Support mobile and desktop layouts.
+- Preserve semantic HTML, accessible labels, visible focus, and keyboard navigation.
+- Cover loading, empty, error, and success states where relevant.
 
-Toda modificación visual debe respetar el sistema de diseño existente
-en `src/styles.css`.
+## 3D and browser interactions
 
-- Utilizar exclusivamente los colores, las familias tipográficas y la escala
-  de tamaños de letra definidos en el proyecto. Está prohibido crear otros.
-- Utilizar las variables, los tokens y las utilidades semánticas existentes.
-  Todos los valores de diseño deben proceder de ellos, incluidos colores,
-  tipografía, tamaños, espaciados, radios, sombras y dimensiones.
-- Está prohibido introducir valores de diseño hardcodeados en CSS, estilos
-  en línea, plantillas o TypeScript.
-- No utilizar clases arbitrarias de Tailwind para introducir valores fuera
-  del sistema de diseño.
-- No crear variables para eludir las restricciones de colores, fuentes o tamaños.
-- Reutilizar los componentes y estilos compartidos para mantener la consistencia.
-- Mantener una experiencia usable en móvil y escritorio.
-- Conservar el HTML semántico, las etiquetas accesibles, el foco visible
-  y la navegación mediante teclado.
-- Contemplar los estados de carga, vacío, error y éxito del flujo modificado.
+- Verify installed dependencies before choosing a rendering library.
+- When adding a 3D viewer, isolate rendering from editor state. Keep units and
+  coordinate conventions consistent across rendering, editing, and persistence.
+- Release animation frames, event listeners, observers, and GPU resources when
+  leaving the view. Handle asset failures and unsupported browser capabilities.
+- Test pointer, touch, and keyboard interactions in a real browser when relevant.
+  jsdom tests alone cannot verify rendering or GPU behavior.
+- Only include assets that can be redistributed with the public project.
 
-## Internacionalización, mercados y precios
+## Hosting and infrastructure
 
-- Mantener las traducciones de interfaz en español e inglés.
-- Añadir las claves nuevas en los diccionarios de ambos idiomas y mantener
-  la correspondencia de claves y parámetros.
-- Reutilizar `I18nService` y los pipes existentes.
-- Conservar el contenido escrito por vendedores sin traducirlo automáticamente.
-- Mantener independientes el país seleccionado y el idioma de la interfaz.
-- Mantener cada importe asociado a la moneda proporcionada por la API.
-- Reutilizar `ProductPrice` y las funciones existentes para mostrar precios.
+AWS Amplify Gen 3 is the planned hosting target. Terraform is planned under
+`terraform/`. Check the repository before assuming either is configured.
 
-Consultar `docs/i18n.md` cuando se modifique este comportamiento.
+- Read `agents/aws/AGENTS.md` for AWS work. Use the AWS Amplify skill for Amplify tasks.
+- Keep the Angular build output and the hosting configuration in sync.
+  Verify that direct visits and refreshes on client routes load `index.html`
+  while static assets resolve to their own files.
+- Keep credentials, private keys, Terraform state, and sensitive variable files
+  out of Git and browser bundles. Treat frontend configuration as public.
+- Do not manage the same resource through both Terraform and Amplify.
 
-## API, errores y renderizado
+## Removing obsolete code
 
-- Utilizar `API_ENDPOINTS` y la configuración del entorno para las URLs.
-- Reutilizar los interceptores y el manejo de errores existentes.
-- Evitar avisos duplicados por el mismo error.
-- Mantener la compatibilidad con el prerenderizado y la hidratación.
-- Proteger el acceso a APIs exclusivas del navegador.
-- Respetar los modos de renderizado definidos en `src/app/app.routes.server.ts`.
-- Evitar que el catálogo muestre datos obsoletos capturados durante el prerenderizado.
+- When adding or replacing code, remove any code made obsolete by that change
+  in the same delivery.
+- Remove superseded implementations, unused imports, and any methods,
+  properties, styles, components, or files that are no longer needed.
+- Verify that removed code has no remaining uses and update or remove
+  the corresponding tests and references.
+- Do not retain previous implementations as commented-out code.
+- Respect restrictions on scripts, dependencies, and configuration during cleanup.
 
-## Eliminación de código obsoleto
+## Actions requiring explicit approval
 
-- Toda incorporación o sustitución de código debe incluir la eliminación del
-  código que quede obsoleto como consecuencia del cambio, en la misma entrega.
-- Eliminar las implementaciones sustituidas, los imports sin uso y los métodos,
-  propiedades, estilos, componentes y archivos que dejen de ser necesarios.
-- Comprobar que el código retirado ya no tenga usos vigentes y actualizar
-  o eliminar las pruebas y referencias correspondientes.
-- No conservar versiones anteriores como código comentado.
-- Respetar las restricciones sobre scripts, dependencias y configuración durante la limpieza.
+The following actions require prior, explicit user approval.
 
-## Restricciones que requieren permiso explícito
+- Creating scripts, including temporary or helper scripts.
+- Adding, installing, updating, removing, or replacing dependencies.
+- Modifying `package.json`, `package-lock.json`, or other manifests and lockfiles.
+- Modifying `angular.json`, `tsconfig*.json`, or other configuration files.
+- Modifying CI/CD workflows or deployment configuration.
 
-Las siguientes acciones están prohibidas sin autorización previa y explícita del usuario.
+If a solution requires any of these actions, explain the specific change and
+ask for permission before proceeding. A general request to implement a feature
+or fix a problem does not implicitly authorize these changes.
 
-- Crear scripts, incluidos los temporales o auxiliares.
-- Añadir, instalar, actualizar, eliminar o sustituir dependencias.
-- Modificar `package.json`, `package-lock.json` u otros manifiestos y archivos de bloqueo.
-- Modificar `angular.json`, `tsconfig*.json` u otros archivos de configuración.
-- Modificar workflows de CI/CD o la configuración de despliegue.
+## Required validation before delivery
 
-Si la solución requiere alguna de estas acciones, explicar el cambio concreto
-y solicitar permiso antes de realizarlo. Una solicitud general de implementación
-o corrección no autoriza implícitamente estas modificaciones.
+- For code changes, run the full unit test suite and production build.
+- Check configured CI workflows when available. For documentation-only changes,
+  verify content and diff scope instead of running the application suite.
+- Run applicable checks against the final changes, wait for completion,
+  and review the results.
+- Do not consider the work complete while checks are failing or pending.
+- Do not skip or disable tests or weaken checks to make them pass.
+- Do not change dependencies or configuration to resolve failures without
+  the required explicit approval.
+- Add or update tests when behavior changes.
+- Verify visual changes on mobile and desktop.
+- Report errors or blockers that prevent validation from completing.
+- Distinguish local checks from actual remote CI results.
 
-## Validación obligatoria antes de la entrega
+## Delivery communication
 
-- Ejecutar la suite completa de pruebas unitarias y el CI del proyecto
-  antes de entregar los cambios.
-- Ejecutar ambas verificaciones sobre la versión final de los cambios,
-  esperar a que terminen y revisar sus resultados.
-- No considerar terminado el trabajo con verificaciones fallidas o pendientes.
-- No omitir ni desactivar pruebas, ni debilitar comprobaciones para que pasen.
-- No modificar dependencias ni configuración para resolver fallos sin el
-  permiso explícito correspondiente.
-- Añadir o actualizar pruebas cuando cambie el comportamiento.
-- Para cambios visuales, comprobar el resultado en móvil y escritorio.
-- Informar los errores o bloqueos que impidan completar la validación.
-- Diferenciar las comprobaciones locales del resultado real del CI remoto.
-
-## Comunicación de la entrega
-
-Responder al usuario en español. Indicar de forma concisa qué cambió,
-qué código obsoleto se eliminó, qué pruebas se ejecutaron y sus resultados,
-el resultado del CI y cualquier bloqueo o limitación pendiente.
+Respond to the user in Spanish. Briefly describe what changed, what obsolete
+code was removed, which tests ran and their results, the CI outcome, and any
+remaining blockers or limitations.
